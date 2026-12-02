@@ -1,9 +1,9 @@
 # Pinzit
 
 > Read-only reliability analysis for OpenTelemetry traces.
-> Zero dependencies. Deterministic verdicts. No side effects.
+> Zero external Rust dependencies. Deterministic verdicts. No runtime mutations.
 
-Pinzit reads an OpenTelemetry JSON trace, evaluates it against three safety constraints, and writes CI-ready reports (HTML, JSON, CSV). It never calls a network, never mutates a runtime, and never hallucinates. Same inputs, same verdict, every time.
+Pinzit reads an OpenTelemetry JSON trace, evaluates it against three safety constraints, and writes CI-ready reports (HTML, JSON, CSV). The CLI does not make network calls or mutate the observed runtime; it writes local reports. The rules evaluate the supplied telemetry only, and are not a safety certification. Verdicts are intended to be deterministic; report timestamps and run IDs vary.
 
 ![Landing](web/.snapshots/01-landing-hero.png)
 
@@ -141,7 +141,7 @@ jobs:
 
 ```bash
 cargo build --release       # Build
-cargo test                  # Test (14 tests)
+cargo test --locked         # Unit and regression tests
 cargo fmt --check           # Format check
 cargo clippy                # Lint
 cd web && npm run typecheck # Frontend types
@@ -149,6 +149,10 @@ cd web && npm run build:guard # Frontend build (main chunk <= 220KB)
 ```
 
 See [`AGENTS.md`](AGENTS.md) for full development guidelines.
+
+## Evidence and limitations
+
+See [CI](https://github.com/AngelP17/Pinzit/actions/workflows/evidence.yml) and its report artifacts for commit-specific checks. The trace parser supports a limited OTLP JSON subset, not arbitrary valid JSON or all OTLP encodings. Missing telemetry is not evidence of system safety. The example standard label is illustrative, not certification. The browser has its own npm dependencies; the Rust CLI alone has no external crates.
 
 ## Status
 
