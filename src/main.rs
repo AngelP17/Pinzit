@@ -173,6 +173,7 @@ fn parse_args(args: Vec<String>) -> Result<Cli, String> {
     }
 
     let trace = trace.ok_or_else(|| "--trace is required".to_string())?;
+    validate_formats(&format)?;
 
     Ok(Cli {
         trace,
@@ -184,7 +185,16 @@ fn parse_args(args: Vec<String>) -> Result<Cli, String> {
     })
 }
 
+fn validate_formats(format: &str) -> Result<(), String> {
+    if format.split(',').all(|item| matches!(item.trim(), "json" | "csv" | "html")) {
+        Ok(())
+    } else {
+        Err("--format must contain only json, csv, or html".to_string())
+    }
+}
+
 fn run(cli: &Cli) -> Result<i32, String> {
+    validate_formats(&cli.format)?;
     let config_raw = fs::read_to_string(&cli.config)
         .map_err(|e| format!("failed to read {}: {e}", cli.config.display()))?;
     let config = parse_config(&config_raw)?;
@@ -193,11 +203,17 @@ fn run(cli: &Cli) -> Result<i32, String> {
         .map_err(|e| format!("failed to read {}: {e}", cli.trace.display()))?;
     validate_json_shape(&trace_raw)?;
 
-    fs::create_dir_all(&cli.outdir)
-        .map_err(|e| format!("failed to create {}: {e}", cli.outdir.display()))?;
-
     let span_count = trace_raw.matches("resourceSpans").count();
     let spans = parse_spans(&trace_raw);
+    if span_count == 0 || spans.is_empty() {
+        return Err("trace contains no readable OTLP spans".to_string());
+    }
+    if spans.iter().any(|span| span_duration_ms(span).is_none()) {
+        return Err("trace contains a span with missing or invalid timestamps".to_string());
+    }
+
+    fs::create_dir_all(&cli.outdir)
+        .map_err(|e| format!("failed to create {}: {e}", cli.outdir.display()))?;
     let recommendations_enabled = !cli.no_recommend;
 
     let mut constraints = BTreeMap::new();
@@ -442,7 +458,7 @@ fn evaluate_slfs(
         }
     }
 
-    let verdict = if unsafe_after_loss > 0 {
+    let verdict = if unsafe_after_loss > 0 || safe_hits < signal_loss_spans.len() as u64 {
         "FAIL"
     } else {
         "PASS"
@@ -514,7 +530,7 @@ fn evaluate_rtcb(
     }
 
     let stability_ok = if config.rtcb_stability_check {
-        recovery_spans.iter().any(|span| {
+        recovery_spans.iter().all(|span| {
             span.attributes
                 .get(&config.rtcb_recovery_attribute)
                 .map(|value| value == "true")
@@ -646,6 +662,10 @@ fn evaluate_brc(
                 .unwrap_or(false)
         })
         .filter_map(|span| span.start_ns)
+        .filter(|boundary| match first_fault_start {
+            Some(fault) => *boundary >= fault,
+            None => true,
+        })
         .min();
 
     let containment_latency_ms = match (first_fault_start, first_boundary_start) {
@@ -829,8 +849,36 @@ fn get_array(map: &BTreeMap<String, String>, key: &str) -> Result<Vec<String>, S
         .collect())
 }
 
+fn json_escape(value: &str) -> String {
+    use std::fmt::Write as _;
+    let mut escaped = String::new();
+    for ch in value.chars() {
+        match ch {
+            '"' => escaped.push_str("\\\""),
+            '\\' => escaped.push_str("\\\\"),
+            '\n' => escaped.push_str("\\n"),
+            '\r' => escaped.push_str("\\r"),
+            '\t' => escaped.push_str("\\t"),
+            ch if ch <= '\u{001f}' => {
+                let _ = write!(escaped, "\\u{:04x}", ch as u32);
+            }
+            ch => escaped.push(ch),
+        }
+    }
+    escaped
+}
+
 fn quote_json(value: &str) -> String {
-    format!("\"{}\"", value.replace('"', "\\\""))
+    format!("\"{}\"", json_escape(value))
+}
+
+fn escape_html(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
 }
 
 fn parse_spans(raw: &str) -> Vec<SpanRecord> {
@@ -1253,12 +1301,12 @@ fn write_json(
             format!(
                 "{{\"timestamp_ns\": {}, \"span_id\": \"{}\", \"parent_span_id\": {}, \"name\": \"{}\", \"event_type\": \"{}\", \"severity\": \"{}\", \"constraint_refs\": [{}]}}",
                 e.timestamp_ns,
-                e.span_id,
-                e.parent_span_id.as_ref().map(|s| format!("\"{s}\"")).unwrap_or_else(|| "null".to_string()),
-                e.name,
-                e.event_type,
-                e.severity,
-                e.constraint_refs.iter().map(|r| format!("\"{r}\"")).collect::<Vec<_>>().join(", ")
+                json_escape(&e.span_id),
+                e.parent_span_id.as_ref().map(|s| quote_json(s)).unwrap_or_else(|| "null".to_string()),
+                json_escape(&e.name),
+                json_escape(&e.event_type),
+                json_escape(&e.severity),
+                e.constraint_refs.iter().map(|r| quote_json(r)).collect::<Vec<_>>().join(", ")
             )
         })
         .collect::<Vec<_>>()
@@ -1270,7 +1318,7 @@ fn write_json(
         .map(|n| {
             format!(
                 "{{\"id\": \"{}\", \"label\": \"{}\", \"kind\": \"{}\", \"verdict\": \"{}\", \"duration_ms\": {}}}",
-                n.id, n.label, n.kind, n.verdict, n.duration_ms
+                json_escape(&n.id), json_escape(&n.label), json_escape(&n.kind), json_escape(&n.verdict), n.duration_ms
             )
         })
         .collect::<Vec<_>>()
@@ -1282,7 +1330,7 @@ fn write_json(
         .map(|e| {
             format!(
                 "{{\"source\": \"{}\", \"target\": \"{}\", \"kind\": \"{}\", \"latency_ms\": {}}}",
-                e.source, e.target, e.kind, e.latency_ms
+                json_escape(&e.source), json_escape(&e.target), json_escape(&e.kind), e.latency_ms
             )
         })
         .collect::<Vec<_>>()
@@ -1290,11 +1338,11 @@ fn write_json(
 
     let payload = format!(
         "{{\n  \"metadata\": {{\n    \"run_id\": \"{}\",\n    \"generated_at\": \"{}\",\n    \"trace_file\": \"{}\",\n    \"config_file\": \"{}\",\n    \"pinzit_version\": \"{}\"\n  }},\n  \"summary\": {{\n    \"overall_verdict\": \"{}\",\n    \"parsed_span_count\": {},\n    \"failed_constraint_count\": {},\n    \"critical_path_ms\": {},\n    \"max_propagation_hops_seen\": {}\n  }},\n  \"constraints\": {{\n    {}\n  }},\n  \"timeline\": [\n    {}\n  ],\n  \"graph\": {{\n    \"nodes\": [\n      {}\n    ],\n    \"edges\": [\n      {}\n    ]\n  }}\n}}\n",
-        metadata.run_id,
-        metadata.generated_at,
-        metadata.trace_file,
-        metadata.config_file,
-        metadata.pinzit_version,
+        json_escape(&metadata.run_id),
+        json_escape(&metadata.generated_at),
+        json_escape(&metadata.trace_file),
+        json_escape(&metadata.config_file),
+        json_escape(&metadata.pinzit_version),
         summary.overall_verdict,
         summary.parsed_span_count,
         summary.failed_constraint_count,
@@ -1404,16 +1452,16 @@ fn write_html(
     for e in timeline.iter().take(20) {
         timeline_rows.push_str(&format!(
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-            e.timestamp_ns, e.name, e.event_type, e.severity
+            e.timestamp_ns, escape_html(&e.name), escape_html(&e.event_type), escape_html(&e.severity)
         ));
     }
 
     let payload = format!(
         "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Pinzit Report</title><style>body{{font-family:sans-serif;background:#0a0a0b;color:#f6f7f9;padding:2rem}}table{{border-collapse:collapse;width:100%;margin-top:1rem}}th,td{{border:1px solid #26262b;padding:8px;text-align:left}}th{{background:#1a1a1e}}h1,h2{{color:#fff}}.pass{{color:#22c55e}}.fail{{color:#ef4444}}</style></head><body>\n<h1>Pinzit Audit Report</h1>\n<p><strong>Run ID:</strong> {}</p>\n<p><strong>Audit:</strong> {}</p>\n<p><strong>Auditor:</strong> {}</p>\n<p><strong>Standard:</strong> {}</p>\n<p><strong>Overall Verdict:</strong> <span class=\"{}\">{}</span></p>\n<p><strong>Resource Span Markers:</strong> {}</p>\n<p><strong>Parsed Span Count:</strong> {}</p>\n<p><strong>Failed Constraints:</strong> {}</p>\n<p><strong>Critical Path:</strong> {}ms</p>\n<p><strong>Recommendations:</strong> {}</p>\n<h2>Constraint Summary</h2>\n<table>\n<tr><th>Constraint</th><th>Verdict</th><th>Key Metric</th><th>Evidence</th><th>Recommendations</th></tr>\n{}\n</table>\n<h2>Incident Timeline</h2>\n<table>\n<tr><th>Timestamp</th><th>Name</th><th>Type</th><th>Severity</th></tr>\n{}\n</table>\n<h2>Graph Summary</h2>\n<p>Nodes: {} | Edges: {}</p>\n</body></html>\n",
         metadata.run_id,
-        config.audit_name,
-        config.auditor,
-        config.standard,
+        escape_html(&config.audit_name),
+        escape_html(&config.auditor),
+        escape_html(&config.standard),
         if overall_verdict == "PASS" { "pass" } else { "fail" },
         overall_verdict,
         span_count,
@@ -1458,6 +1506,33 @@ max_propagation_hops = 2
 containment_timeout_ms = 2000
 isolation_boundary_attribute = "fault.isolation"
 "#;
+
+    #[test]
+    fn rejects_invalid_output_formats() {
+        assert!(validate_formats("json,csv,html").is_ok());
+        assert!(validate_formats("json,typo").is_err());
+        assert!(validate_formats("").is_err());
+    }
+
+    #[test]
+    fn report_text_is_escaped() {
+        assert_eq!(quote_json("a\\b\n\"c"), "\"a\\\\b\\n\\\"c\"");
+        assert_eq!(escape_html("<tag>&\""), "&lt;tag&gt;&amp;&quot;");
+    }
+
+    #[test]
+    fn signal_loss_without_safe_state_fails() {
+        let cfg = parse_config(CONFIG_RAW).unwrap();
+        let spans = vec![SpanRecord {
+            name: "signal_loss_event".to_string(),
+            span_id: Some("1".to_string()),
+            parent_span_id: None,
+            start_ns: Some(1_000_000_000),
+            end_ns: Some(1_100_000_000),
+            attributes: BTreeMap::new(),
+        }];
+        assert_eq!(evaluate_slfs(&cfg, &spans, false).verdict, "FAIL");
+    }
 
     #[test]
     fn parses_arrays() {
