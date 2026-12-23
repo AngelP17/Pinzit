@@ -54,14 +54,11 @@ control room for `pinzit_verdict.json` + `pinzit_stats.csv` analysis.
 Pinzit is a **Trace-Native Reliability Intelligence CLI** written in Rust. It
 ingests [OpenTelemetry](https://opentelemetry.io/) JSON traces and evaluates
 them against configurable safety constraints, producing **CI-ready verdicts and
-auditor-grade reports** in HTML, JSON, and CSV formats.
+reports** in HTML, JSON, and CSV formats.
 
 **Core Philosophy**: Read-only analysis. **No side effects.** Pinzit evaluates
 systems but never acts on them — it has no network access, no LLM integration,
 and never mutates runtime systems or input files.
-
-**Target audience for reports**: SRE, Platform Engineering, Observability,
-Security Engineering, and Reliability/Systems Architecture teams.
 
 **Design rationale for zero dependencies**: The `[dependencies]` section in
 `Cargo.toml` is intentionally empty. All parsers (CLI args, TOML config, JSON

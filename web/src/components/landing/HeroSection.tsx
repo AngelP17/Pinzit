@@ -78,7 +78,7 @@ export function HeroSection({ onLaunch }: { onLaunch: () => void }) {
           className="flex items-center gap-3"
         >
           <span className="block h-px w-10 bg-signal" />
-          <span className="eyebrow-signal">Trace-native reliability intelligence</span>
+          <span className="eyebrow-signal">Reliability checks for OpenTelemetry traces</span>
         </motion.div>
 
         <motion.h1
@@ -110,8 +110,8 @@ export function HeroSection({ onLaunch }: { onLaunch: () => void }) {
           className="lede mt-9 text-ink-1"
         >
           Pinzit reads OpenTelemetry traces and returns deterministic
-          PASS/FAIL verdicts with linked evidence. No backend. No model
-          hallucinations. Auditor-grade by default.
+          PASS/FAIL verdicts with linked evidence. No backend and no
+          model. It is an alpha that reads a limited part of the format.
         </motion.p>
 
         <motion.div
@@ -134,23 +134,8 @@ export function HeroSection({ onLaunch }: { onLaunch: () => void }) {
           </a>
           <span className="ml-1 hidden items-center gap-2 text-[12px] text-ink-2 md:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-pass animate-pulseSoft" />
-            client-only, no uploads, zero trust
+            runs in your browser, no uploads
           </span>
-        </motion.div>
-
-        {/* Trust ribbon — single inline row, not a card grid */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0 }}
-          animate={reduce ? {} : { opacity: 1 }}
-          transition={{ duration: 0.6, delay: 1.05 }}
-          className="mt-16 flex flex-wrap items-baseline gap-x-10 gap-y-3 border-t border-white/10 pt-6"
-        >
-          <span className="font-mono text-[11px] tracking-[0.18em] text-ink-2">Built for</span>
-          <span className="font-mono text-[13px] text-ink-1">SRE</span>
-          <span className="font-mono text-[13px] text-ink-1">Platform</span>
-          <span className="font-mono text-[13px] text-ink-1">Observability</span>
-          <span className="font-mono text-[13px] text-ink-1">Security Engineering</span>
-          <span className="font-mono text-[13px] text-ink-1">Reliability Architecture</span>
         </motion.div>
       </div>
 
@@ -161,10 +146,10 @@ export function HeroSection({ onLaunch }: { onLaunch: () => void }) {
       >
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-12 lg:col-span-4">
-            <p className="font-mono text-[11px] tracking-[0.18em] text-ink-2">Live sample run</p>
+            <p className="font-mono text-[11px] tracking-[0.18em] text-ink-2">Made-up sample run</p>
             <p className="mt-3 text-base text-ink-1">
               A deterministic verdict with constraint metrics, evidence spans,
-              and severity, generated locally and wired into the dashboard.
+              and severity. The numbers here are examples, not a real system.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[12px] text-ink-2">
               <span><span className="text-pass">PASS</span> / 3 constraints</span>

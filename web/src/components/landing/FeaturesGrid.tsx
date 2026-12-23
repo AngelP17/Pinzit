@@ -19,8 +19,7 @@ export function FeaturesGrid() {
         A control room built around evidence, not opinion.
       </h2>
       <p className="lede mt-6">
-        Every cell below maps to a real artifact in the verdict bundle.
-        Hover to inspect the source-of-truth column for that surface.
+        What a report contains. The numbers below are examples.
       </p>
 
       <div className="bento mt-14">
@@ -105,7 +104,7 @@ export function FeaturesGrid() {
 
         {/* E — Sealed evidence (2×2) */}
         <article className="bento-cell col-span-6 row-span-2 md:col-span-2">
-          <span className="eyebrow">Sealed evidence</span>
+          <span className="eyebrow">Evidence files</span>
           <motion.svg
             style={{ scale: sealScale, opacity: sealOpacity }}
             viewBox="0 0 200 120"
@@ -120,11 +119,11 @@ export function FeaturesGrid() {
               </g>
             ))}
             <text x="20" y="90" fontSize="9" fill="#8b8576" fontFamily="monospace" textAnchor="middle">trace</text>
-            <text x="100" y="90" fontSize="9" fill="#8b8576" fontFamily="monospace" textAnchor="middle">seal</text>
+            <text x="100" y="90" fontSize="9" fill="#8b8576" fontFamily="monospace" textAnchor="middle">rules</text>
             <text x="180" y="90" fontSize="9" fill="#8b8576" fontFamily="monospace" textAnchor="middle">verdict</text>
           </motion.svg>
           <p className="mt-4 text-[13px] leading-relaxed text-ink-1">
-            Hash-linked checkpoints make every verdict reproducible end-to-end.
+            The same trace and config give the same verdict. Files are not signed or hashed.
           </p>
         </article>
 

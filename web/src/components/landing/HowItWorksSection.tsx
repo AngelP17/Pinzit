@@ -2,16 +2,16 @@ import { motion } from 'framer-motion';
 
 const steps = [
   {
-    title: 'Drop a verdict bundle.',
+    title: 'Drop in the report files.',
     body: 'pinzit_verdict.json plus pinzit_stats.csv. Files never leave the browser. Schema is validated locally.',
   },
   {
-    title: 'Constraints evaluate the trace.',
+    title: 'The CLI has already checked the trace.',
     body: 'SLFS-001, RTCB-002, BRC-003 read parsed spans, compare against thresholds, and emit deterministic verdicts.',
   },
   {
-    title: 'Operators ship with evidence.',
-    body: 'Linked spans, severity, recovery rulers and copyable PR summary land directly in the control room. Exit code in two clicks.',
+    title: 'You see the evidence.',
+    body: 'Linked spans, severity, recovery rulers and copyable PR summary are in the control room.',
   },
 ];
 
@@ -19,7 +19,7 @@ export function HowItWorksSection() {
   return (
     <section id="manifest" className="mx-auto max-w-6xl px-6 py-32 md:px-10 md:py-44">
       <h2 className="display display-lg max-w-3xl text-white">
-        One read pass. Three constraints. Zero hallucinations.
+        One trace. Three constraints. One verdict.
       </h2>
       <ol className="mt-14 divide-y divide-white/10">
         {steps.map((step, idx) => (

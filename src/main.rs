@@ -186,7 +186,10 @@ fn parse_args(args: Vec<String>) -> Result<Cli, String> {
 }
 
 fn validate_formats(format: &str) -> Result<(), String> {
-    if format.split(',').all(|item| matches!(item.trim(), "json" | "csv" | "html")) {
+    if format
+        .split(',')
+        .all(|item| matches!(item.trim(), "json" | "csv" | "html"))
+    {
         Ok(())
     } else {
         Err("--format must contain only json, csv, or html".to_string())
@@ -1324,17 +1327,18 @@ fn write_json(
         .collect::<Vec<_>>()
         .join(",\n    ");
 
-    let edges_json = graph
-        .edges
-        .iter()
-        .map(|e| {
-            format!(
+    let edges_json =
+        graph
+            .edges
+            .iter()
+            .map(|e| {
+                format!(
                 "{{\"source\": \"{}\", \"target\": \"{}\", \"kind\": \"{}\", \"latency_ms\": {}}}",
                 json_escape(&e.source), json_escape(&e.target), json_escape(&e.kind), e.latency_ms
             )
-        })
-        .collect::<Vec<_>>()
-        .join(",\n    ");
+            })
+            .collect::<Vec<_>>()
+            .join(",\n    ");
 
     let payload = format!(
         "{{\n  \"metadata\": {{\n    \"run_id\": \"{}\",\n    \"generated_at\": \"{}\",\n    \"trace_file\": \"{}\",\n    \"config_file\": \"{}\",\n    \"pinzit_version\": \"{}\"\n  }},\n  \"summary\": {{\n    \"overall_verdict\": \"{}\",\n    \"parsed_span_count\": {},\n    \"failed_constraint_count\": {},\n    \"critical_path_ms\": {},\n    \"max_propagation_hops_seen\": {}\n  }},\n  \"constraints\": {{\n    {}\n  }},\n  \"timeline\": [\n    {}\n  ],\n  \"graph\": {{\n    \"nodes\": [\n      {}\n    ],\n    \"edges\": [\n      {}\n    ]\n  }}\n}}\n",
@@ -1452,7 +1456,10 @@ fn write_html(
     for e in timeline.iter().take(20) {
         timeline_rows.push_str(&format!(
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-            e.timestamp_ns, escape_html(&e.name), escape_html(&e.event_type), escape_html(&e.severity)
+            e.timestamp_ns,
+            escape_html(&e.name),
+            escape_html(&e.event_type),
+            escape_html(&e.severity)
         ));
     }
 

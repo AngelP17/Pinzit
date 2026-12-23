@@ -5,8 +5,6 @@
 
 Pinzit reads an OpenTelemetry JSON trace, evaluates it against three safety constraints, and writes CI-ready reports (HTML, JSON, CSV). The CLI does not make network calls or mutate the observed runtime; it writes local reports. The rules evaluate the supplied telemetry only, and are not a safety certification. Verdicts are intended to be deterministic; report timestamps and run IDs vary.
 
-![Landing](web/.snapshots/01-landing-hero.png)
-
 ## Quick Start
 
 ```bash
@@ -49,6 +47,8 @@ flowchart LR
 | BRC-003 | Blast Radius Containment | Failure stays inside isolation boundary |
 
 Each constraint produces a binary verdict, quantitative metrics, evidence spans, and a deterministic recommendation.
+
+The rules match span names and attributes that you set in the config. On a trace with no matching spans, RTCB-002 fails because it found no recovery, but SLFS-001 and BRC-003 pass because they saw nothing wrong. Check the evidence spans before trusting a PASS.
 
 ### Exit Codes
 
