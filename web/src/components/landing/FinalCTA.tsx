@@ -4,10 +4,10 @@ export function FinalCTA({ onLaunch }: { onLaunch: () => void }) {
   return (
     <section id="launch" className="mx-auto max-w-6xl px-6 pb-32 pt-20 md:px-10 md:pb-44">
       <h2 className="display display-xl max-w-4xl text-white">
-        Audit reliability the way auditors actually read systems.
+        Try it on a sample run.
       </h2>
       <p className="lede mt-7">
-        Open the Control Room with a deterministic sample run. Then bring
+        Open the Control Room with a made-up sample run. Then bring
         your own pinzit_verdict.json and pinzit_stats.csv. No backend, no
         account, no telemetry.
       </p>

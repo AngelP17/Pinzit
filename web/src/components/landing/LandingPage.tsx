@@ -6,7 +6,6 @@ import { HowItWorksSection } from './HowItWorksSection';
 import { SealedSection } from './SealedSection';
 import { ShowcaseSection } from './ShowcaseSection';
 import { WhyPinzitSection } from './WhyPinzitSection';
-import { ZeroTrustSection } from './ZeroTrustSection';
 
 export default function LandingPage({ onLaunch }: { onLaunch: () => void }) {
   useSmoothScroll();
@@ -15,9 +14,6 @@ export default function LandingPage({ onLaunch }: { onLaunch: () => void }) {
     <main className="landing-root w-full overflow-x-hidden text-ink-0">
       {/* Attention */}
       <HeroSection onLaunch={onLaunch} />
-
-      {/* Light divider — trusted-by marquee */}
-      <ZeroTrustSection />
 
       {/* Interest 1 — manifest */}
       <HowItWorksSection />

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 const tenets = [
   {
     title: 'Deterministic',
-    body: 'Same inputs, same verdict, same evidence trail. Always.',
+    body: 'Same trace and config, same verdict. Only the run ID and time change.',
   },
   {
     title: 'Local-only',
@@ -11,11 +11,11 @@ const tenets = [
   },
   {
     title: 'Constraint-native',
-    body: 'Built around SLFS, RTCB and BRC, not generic anomaly heuristics.',
+    body: 'Three fixed rules, SLFS, RTCB and BRC. They match span names and attributes that you configure.',
   },
   {
-    title: 'Auditor-grade',
-    body: 'Every decision exports as JSON, CSV and HTML for review boards.',
+    title: 'Plain exports',
+    body: 'Every decision exports as JSON, CSV and HTML.',
   },
 ];
 
@@ -23,11 +23,10 @@ export function WhyPinzitSection() {
   return (
     <section id="security" className="mx-auto max-w-6xl px-6 py-32 md:px-10 md:py-44">
       <h2 className="display display-lg max-w-3xl text-white">
-        Reliability evidence that survives an audit room.
+        Reliability checks you can read.
       </h2>
       <p className="lede mt-6">
-        Pinzit ships four non-negotiables. They shape every output, every
-        verdict, every byte of telemetry the tool ever touches.
+        Four rules the tool keeps to. A PASS covers the trace you gave it. It is not a safety certificate.
       </p>
       <ul className="mt-14">
         {tenets.map((tenet, idx) => (

@@ -44,12 +44,11 @@ export function ShowcaseSection({ onLaunch }: { onLaunch: () => void }) {
         <div className="col-span-12 md:col-span-5 md:sticky md:top-32 md:self-start">
           <span className="font-mono text-[11px] tracking-[0.18em] text-ink-2">Evidence</span>
           <h2 className="display display-lg mt-4 text-white">
-            Every verdict points back to a span you can read.
+            A verdict points back to the spans behind it.
           </h2>
           <p className="lede mt-6">
-            Pinzit doesn't summarize. It cites. Each constraint result is anchored
-            to a specific evidence span in the original trace, with the metric,
-            the threshold, and the recommendation rendered side by side.
+            When a constraint finds matching spans, its result lists them with the
+            metric, the threshold and the recommendation. The frames here are examples.
           </p>
 
           <div className="mt-8 h-px w-full bg-white/10">
@@ -88,7 +87,7 @@ export function ShowcaseSection({ onLaunch }: { onLaunch: () => void }) {
                   <span className="font-mono text-[11px] tracking-[0.18em] text-ink-2">
                     {frame.label}
                   </span>
-                  <span className="font-mono text-[11px] text-pass">PASS</span>
+                  <span className="font-mono text-[11px] text-pass">EXAMPLE PASS</span>
                 </div>
                 <div
                   className="relative h-44 w-full bg-cover bg-center"
